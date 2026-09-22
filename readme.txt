@@ -4,7 +4,7 @@ Tags: error page, database, fatal error, downtime, 503
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,11 @@ Yes. The drop-ins are shared by every site of the network, so the settings live 
 
 == Changelog ==
 
+= 1.0.3 =
+* Fix: a logo in a format the pages cannot show, such as AVIF, was left out without any warning. It is now embedded as PNG.
+* The PHP error page no longer reloads itself every minute by default: a fatal error rarely clears on its own, and each reload runs into it again. Sites that kept the former default switch to no reload, a delay set by hand is kept.
+* When the automatic refresh is turned off, the page no longer says that it refreshes on its own.
+
 = 1.0.2 =
 * After an update, the pages are brought up to date on the first request, without waiting for someone to open the admin.
 
@@ -111,7 +116,6 @@ Yes. The drop-ins are shared by every site of the network, so the settings live 
 * New: optional button text color. Left empty, the choice stays automatic.
 * The automatic button text is now white on mid-tone colors, with the button slightly darkened when needed, instead of dark text that was hard to read. The label always reaches a 4.5:1 contrast.
 * The settings page warns when the chosen logo cannot be embedded.
-* The plugin name uses a plain hyphen.
 
 = 1.0.0 =
 * Initial release: branded pages for database connection errors, the update notice and fatal PHP errors.
@@ -120,6 +124,9 @@ Yes. The drop-ins are shared by every site of the network, so the settings live 
 * Site Health test and WP-CLI commands.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Fixes AVIF logos missing from the pages and stops the PHP error page from reloading itself every minute.
 
 = 1.0.2 =
 The pages are brought up to date right after an update, even when nobody opens the admin.
