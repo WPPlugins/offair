@@ -41,6 +41,11 @@ class Branding {
 	const MAX_FAVICON_BYTES = 12288;
 
 	/**
+	 * Encoded logos kept in the cache of each site.
+	 */
+	const CACHE_ENTRIES = 4;
+
+	/**
 	 * Attachment ID of the theme logo, or of the site icon as a fallback.
 	 *
 	 * @return int 0 when nothing usable is found.
@@ -98,23 +103,23 @@ class Branding {
 		}
 
 		// The version is part of the key: an update may encode the same file differently.
+		// The cache lives in the options of the site that owns the file: on a
+		// network, each site has its own media library and caches its own logos.
 		$cache_key = md5( $attachment_id . '|' . filemtime( $file ) . '|' . self::MAX_LOGO_WIDTH . '|' . self::MAX_LOGO_BYTES . '|' . OFFAIR_VERSION );
-		$cached    = Settings::get_option( Settings::LOGO_CACHE, array() );
+		$cached    = get_option( Settings::LOGO_CACHE, array() );
+		$entries   = is_array( $cached ) && isset( $cached['entries'] ) && is_array( $cached['entries'] ) ? $cached['entries'] : array();
 
-		if ( is_array( $cached ) && isset( $cached['key'], $cached['logo'] ) && $cache_key === $cached['key'] ) {
-			return $cached['logo'];
+		if ( array_key_exists( $cache_key, $entries ) ) {
+			return $entries[ $cache_key ];
 		}
 
 		$logo = $this->encode_logo( $file, (string) get_post_mime_type( $attachment_id ) );
 
-		Settings::update_option(
-			Settings::LOGO_CACHE,
-			array(
-				'key'  => $cache_key,
-				'logo' => $logo,
-			),
-			false
-		);
+		// The logo and the logo for dark backgrounds share the cache.
+		$entries[ $cache_key ] = $logo;
+		$entries               = array_slice( $entries, -self::CACHE_ENTRIES, null, true );
+
+		update_option( Settings::LOGO_CACHE, array( 'entries' => $entries ), false );
 
 		return $logo;
 	}
@@ -146,7 +151,46 @@ class Branding {
 
 		$mime = ! empty( $size['mime-type'] ) ? $size['mime-type'] : (string) get_post_mime_type( $icon_id );
 
+		// Formats the drop-in does not embed, such as AVIF, are converted to PNG.
+		if ( ! in_array( $mime, self::EMBEDDED_TYPES, true ) ) {
+			return $this->png_data_uri( $path, self::MAX_FAVICON_BYTES );
+		}
+
 		return $this->data_uri( $path, $mime );
+	}
+
+	/**
+	 * Image converted to PNG, as a data URI.
+	 *
+	 * @param string $path      Absolute path of the image.
+	 * @param int    $max_bytes Largest size accepted, in bytes.
+	 * @return string Empty when the image cannot be converted or is too heavy.
+	 */
+	private function png_data_uri( $path, $max_bytes ) {
+		$editor = wp_get_image_editor( $path );
+
+		if ( is_wp_error( $editor ) ) {
+			return '';
+		}
+
+		if ( ! function_exists( 'wp_tempnam' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+
+		$temp  = wp_tempnam( 'offair-icon' );
+		$saved = $editor->save( $temp, 'image/png' );
+		$src   = '';
+
+		if ( ! is_wp_error( $saved ) && ! empty( $saved['path'] ) ) {
+			if ( 'image/png' === $saved['mime-type'] && filesize( $saved['path'] ) <= $max_bytes ) {
+				$src = $this->data_uri( $saved['path'], 'image/png' );
+			}
+			wp_delete_file( $saved['path'] );
+		}
+
+		wp_delete_file( $temp );
+
+		return $src;
 	}
 
 	/**
