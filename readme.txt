@@ -4,7 +4,7 @@ Tags: error page, database, fatal error, downtime, 503
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ The plugin copies one static file shipped in its own folder (`dropins/drop-in.ph
 * Four layouts for the three screens: card, minimal, two columns or banner. Each shows the logo, the site name, the title, the message, a retry button and an incident line with the local time.
 * Automatic dark mode: the pages follow the light or dark setting of the device of the visitor, with an optional logo for dark backgrounds. They can also stay always light or always dark.
 * Your logo and colors, detected from the theme, the site icon and Elementor global colors when available, editable at any time.
-* Texts in the language of the site until you customize them. French translation included.
+* Texts in the language of the site until you customize them. Translations included: French, German, Spanish, Italian, Portuguese (Brazil), Dutch, Polish, Russian and Japanese.
 * Correct HTTP answers: 503 with a Retry-After header for the database and update pages, 503 or 500 for PHP errors (your choice), plus no-cache headers so no cache ever keeps an error page.
 * No external dependency: system fonts, logo embedded in the content file, nothing loaded from the network.
 * A live preview beside the settings, rendered by the drop-in itself, exactly as visitors will see it. It follows what you type, and nothing is saved or written to your site until you save.
@@ -123,6 +123,9 @@ Yes. The drop-ins are shared by every site of the network, so the settings live 
 
 == Changelog ==
 
+= 1.2.1 =
+* New: the plugin and its pages are translated into German, Spanish, Italian, Portuguese (Brazil), Dutch, Polish, Russian and Japanese, on top of French.
+
 = 1.2.0 =
 * New: the preview sits beside the settings and follows what you type. Trying out colors, layouts or texts no longer means saving and writing the pages of the site.
 * The preview shows the page as a computer screen sees it, or at phone width, and no longer reloads itself.
@@ -158,6 +161,9 @@ Yes. The drop-ins are shared by every site of the network, so the settings live 
 * Site Health test and WP-CLI commands.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+The plugin and its pages now speak German, Spanish, Italian, Portuguese (Brazil), Dutch, Polish, Russian and Japanese.
 
 = 1.2.0 =
 The preview now sits beside the settings and follows what you type, without saving. If you uploaded the drop-ins yourself, download them again.
