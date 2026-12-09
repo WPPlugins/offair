@@ -2,9 +2,9 @@
 Contributors: nolidev
 Tags: error page, database, fatal error, downtime, 503
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.1
+Stable tag: 1.6.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,7 +59,7 @@ Nothing else is needed on the sites: when MainWP Child is active, Offair adds it
 * `offair_settings` filters the settings before the page content is built.
 * `offair_data` filters the page content before it is saved for the drop-in.
 * `offair_incident_resolved` fires once a database outage is over, with the times of the first and last pages shown.
-* Theme templates: `offair/db-error.php`, `offair/maintenance.php` and `offair/php-error.php` in the active theme or its parent. The variables they receive are listed in the [documentation on GitHub](https://github.com/nolidev-fr/offair#theme-templates).
+* Theme templates: `offair/db-error.php`, `offair/maintenance.php` and `offair/php-error.php` in the active theme or its parent. The variable they receive is described in the FAQ, under Can my theme design the pages?
 * WP-CLI: `wp offair status`, `generate [--force]`, `remove [--force]`, `preview <db|maintenance|php>`, `history`.
 
 = About =
@@ -124,7 +124,44 @@ Its name cannot be guessed, and it holds an .htaccess file that refuses web acce
 
 = Can my theme design the pages? =
 
-Yes. Add `offair/db-error.php`, `offair/maintenance.php` or `offair/php-error.php` to your theme or child theme. The page then uses your template instead of the built-in one. It receives the texts, colors and logo from the settings, the built-in markup and an escaping function. WordPress is not loaded when these pages are shown, so a template can only use plain PHP. If a template fails, the built-in page is shown instead.
+Yes. Add `offair/db-error.php`, `offair/maintenance.php` or `offair/php-error.php` to your theme or child theme. The drop-in looks in the active theme, then in its parent theme, and uses your template instead of the built-in page. If a template throws an error, has a syntax error or prints nothing, the built-in page is shown instead.
+
+WordPress is not loaded when these pages are shown, so a template can only use plain PHP. The drop-in has already sent the HTTP status and the no-cache headers. After a fatal error during a REST or admin-ajax.php request, the drop-in answers with JSON or plain text, as WordPress does, and the template is not used. The path is checked against `wp-content/themes`, so a theme stored elsewhere cannot provide templates. On a network, the templates come from the theme of the site asked for.
+
+The template prints the whole HTML document and receives one array, `$offair`:
+
+* `screen`: `db`, `maintenance` or `php`.
+* `status`: HTTP status sent, 503 or 500.
+* `lang`: language of the site, for the `lang` attribute.
+* `site_name`, `show_name`: displayed name and whether to show it.
+* `title`, `paragraphs`, `button`: title, message split into paragraphs, label of the retry button (empty when hidden).
+* `contact`: contact line, as parts with a `text` and, for links, an `href`.
+* `meta`: incident line, with the local time filled in (empty when hidden).
+* `notice`, `detail`: recovery mode notice and technical details of a PHP error, when WordPress would show them.
+* `refresh`: automatic refresh delay in seconds, 0 when off.
+* `logo`, `logo_dark`, `favicon`: logo and logo for dark backgrounds (`src` data URI, `width`, `height`) or null, favicon data URI or empty. An SVG logo is embedded as it is: show it in an `<img>` element, where its scripts do not run, never in `<object>` or `<iframe>`.
+* `colors`: `primary`, `primary_hover`, `primary_text` (readable on white), `primary_dark` (readable on the dark surface), `on_primary`, `background`.
+* `heading_font`, `ornament`: `serif` or `sans`, and `wave`, `line` or `none`.
+* `layout`, `color_scheme`: `card`, `minimal`, `split` or `banner`, and `auto`, `light` or `dark`.
+* `head`: built-in `<head>` content (meta tags, refresh, title, favicon and styles).
+* `main`: built-in `<main class="offair-page">` markup, arranged by the styles for the chosen layout.
+* `body_class`: classes the built-in page puts on `<body>`, which the styles rely on.
+* `css`: built-in stylesheet.
+* `escape`: function that escapes a value for HTML.
+
+Every text value is raw: print it through `$offair['escape']`. `head` and `main` are already escaped. A minimal template that keeps the built-in page and adds a line above it:
+
+`<?php $e = $offair['escape']; ?>
+<!DOCTYPE html>
+<html lang="<?php echo $e( $offair['lang'] ); ?>">
+<head>
+<?php echo $offair['head']; ?>
+</head>
+<body class="<?php echo $e( $offair['body_class'] ); ?>">
+<p class="banner"><?php echo $e( $offair['site_name'] ); ?></p>
+<?php echo $offair['main']; ?>
+</body>
+</html>`
 
 = Does it send data to MainWP? =
 
@@ -141,6 +178,9 @@ Yes. The drop-ins are shared by every site of the network, so the settings live 
 3. One tab per page, with the live preview rendered exactly as visitors will see it.
 
 == Changelog ==
+
+= 1.6.2 =
+* Docs: the theme template reference now lives in the FAQ, and the plugin links to its page on nolidev.fr.
 
 = 1.6.1 =
 * Security: the alert sent during a database outage now takes only its sender from the private folder. A changed file can no longer add recipients or headers.
@@ -217,6 +257,9 @@ Yes. The drop-ins are shared by every site of the network, so the settings live 
 * Site Health test and WP-CLI commands.
 
 == Upgrade Notice ==
+
+= 1.6.2 =
+Documentation and link changes only.
 
 = 1.6.1 =
 Hardens the history and the outage alert, and warns in Site Health when the private folder can be read from the web.

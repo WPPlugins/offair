@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Offair 1.5.2\n"
-"Report-Msgid-Bugs-To: https://github.com/nolidev-fr/offair/issues\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/offair/\n"
 "Last-Translator: Nolidev <contact@nolidev.fr>\n"
 "Language-Team: Nolidev <contact@nolidev.fr>\n"
 "MIME-Version: 1.0\n"
@@ -20,8 +20,8 @@ msgstr "Offair - Páginas de error con tu marca"
 
 #. Plugin URI of the plugin
 #: offair.php
-msgid "https://github.com/nolidev-fr/offair"
-msgstr "https://github.com/nolidev-fr/offair"
+msgid "https://nolidev.fr/extensions-wordpress.html"
+msgstr "https://nolidev.fr/extensions-wordpress.html"
 
 #. Description of the plugin
 #: offair.php
